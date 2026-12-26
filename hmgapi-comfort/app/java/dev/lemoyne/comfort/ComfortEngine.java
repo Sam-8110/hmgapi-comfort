@@ -203,8 +203,8 @@ public final class ComfortEngine {
             new ComfortPolicy.PassengerBoardingTracker();
     private final ComfortPolicy.WelcomeTracker welcomeTracker =
             new ComfortPolicy.WelcomeTracker(SystemClock.elapsedRealtime());
-    private final OccupantSignalProbe.LoopbackClient occupancyClient =
-            new OccupantSignalProbe.LoopbackClient(OccupantSignalProbe.DEFAULT_PORT, null);
+    private final LocalBridge.Client occupancyClient =
+            new LocalBridge.Client(OccupantSignalProbe.LOCAL_SOCKET_NAME, null);
 
     private volatile ComfortConfig config = ComfortConfig.defaults();
     private volatile Map<String, String> lastReadings = new LinkedHashMap<String, String>();

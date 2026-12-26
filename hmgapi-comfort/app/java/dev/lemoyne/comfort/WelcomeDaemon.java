@@ -37,7 +37,7 @@ public final class WelcomeDaemon {
 
     private static volatile OccupantSignalProbe activeProbe;
     private static volatile StandaloneVehicleBridge activeStandaloneBridge;
-    private static volatile OccupantSignalProbe.LoopbackServer activeServer;
+    private static volatile LocalBridge.Server activeServer;
     private static volatile boolean modDisabled = false;
     private static boolean welcomeDismiss = true;
     private static int welcomeDelayMs = 0;
@@ -191,7 +191,7 @@ public final class WelcomeDaemon {
                 }
             } else if (now - lastSupervisorMs >= 60000L) {
                 lastSupervisorMs = now;
-                OccupantSignalProbe.LoopbackServer srv = activeServer;
+                LocalBridge.Server srv = activeServer;
                 if (srv == null || srv.msSinceLastClient() > 45000L) {
                     startComfortServiceDirect(ComfortService.ACTION_ENSURE_RUNNING);
                 }
@@ -363,12 +363,15 @@ public final class WelcomeDaemon {
         }
         lastProbeBindAttemptMs = now;
         try {
-            OccupantSignalProbe.LoopbackServer srv =
-                    new OccupantSignalProbe.LoopbackServer(
-                            activeProbe, OccupantSignalProbe.DEFAULT_PORT, activeStandaloneBridge);
+            StandaloneVehicleBridge sb = StandaloneVehicleBridge.isHmgApiComfortActive()
+                    ? null
+                    : activeStandaloneBridge;
+            LocalBridge.Server srv = new LocalBridge.Server(
+                    activeProbe, OccupantSignalProbe.LOCAL_SOCKET_NAME, sb);
             srv.start();
             activeServer = srv;
-            log("cabin telemetry bridge listening on 127.0.0.1:" + OccupantSignalProbe.DEFAULT_PORT);
+            log("cabin telemetry bridge listening on @" + OccupantSignalProbe.LOCAL_SOCKET_NAME
+                    + (sb == null ? " (HMG-API mode)" : " (standalone mode)"));
         } catch (Throwable t) {
             log("cabin telemetry bridge unavailable: " + t);
         }
@@ -377,7 +380,9 @@ public final class WelcomeDaemon {
     private static void startProbeServer() {
         OccupantSignalProbe probe = new OccupantSignalProbe(
                 new OccupantSignalProbe.ReflectionGen5wSignalSource(new CabinPushBridge()));
-        StandaloneVehicleBridge standaloneBridge = new StandaloneVehicleBridge();
+        StandaloneVehicleBridge standaloneBridge = StandaloneVehicleBridge.isHmgApiComfortActive()
+                ? null
+                : new StandaloneVehicleBridge();
         activeProbe = probe;
         activeStandaloneBridge = standaloneBridge;
         ensureProbeServerBound(SystemClock.elapsedRealtime());

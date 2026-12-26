@@ -26,8 +26,10 @@ has "apk contains BootReceiver" "Ldev/lemoyne/comfort/BootReceiver;" "$DEX_STRIN
 has "apk contains OccupantSignalProbe" "Ldev/lemoyne/comfort/OccupantSignalProbe;" "$DEX_STRINGS"
 has "apk contains CabinPushBridge" "Ldev/lemoyne/comfort/CabinPushBridge;" "$DEX_STRINGS"
 has "apk contains StandaloneVehicleBridge" "Ldev/lemoyne/comfort/StandaloneVehicleBridge;" "$DEX_STRINGS"
+has "apk contains LocalBridge" "Ldev/lemoyne/comfort/LocalBridge;" "$DEX_STRINGS"
 check "apk omits removed ComfortUsbExporter" no "$(echo "$DEX_STRINGS" | grep -q 'Ldev/lemoyne/comfort/ComfortUsbExporter;' && echo yes || echo no)"
 check "manifest omits BOOT_COMPLETED broadcast wake" no "$(grep -q 'BOOT_COMPLETED' "$M/app/AndroidManifest.xml" && echo yes || echo no)"
+check "manifest omits INTERNET permission (IPC uses LocalSocket)" no "$(grep -q 'android\.permission\.INTERNET' "$M/app/AndroidManifest.xml" && echo yes || echo no)"
 has "apk bundles HmgApi client" "Lhmgapi/client/HmgApi;" "$DEX_STRINGS"
 has "open.sh supports standalone comfort.gen5w APK path" "/data/nemesis/apps/comfort.gen5w/app/Comfort.apk" "$(cat "$M/open.sh")"
 

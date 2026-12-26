@@ -99,11 +99,13 @@ SIGNED_ZIP=$(echo "$PKG_OUT" | tail -1)
 
 mkdir -p dist
 HMGAPI_ZIP="dist/${MOD}-v${VER}.hmgapi.zip"
+CATALOG_ZIP="dist/${MOD}-v${VER}.zip"
 HMGAPI_USB="dist/${MOD}-v${VER}-hmgapi-usb.zip"
 NEM_PKG="dist/${MOD}-v${VER}-nemesis-package.zip"
 NEM_USB="dist/${MOD}-v${VER}-nemesis-usb.zip"
 
 cp "$SIGNED_ZIP" "$HMGAPI_ZIP"
+cp "$SIGNED_ZIP" "$CATALOG_ZIP"
 UUID=$(java -cp "$HMGAPI_SDK/lib/hmgapi-engine.jar" hmgapi.engine.Signing uuid "${HMGAPI_KEY}.pub")
 
 python3 - "$MOD" "$VER" "out/build/$MOD" "$HMGAPI_ZIP" "$HMGAPI_USB" "$NEM_PKG" "$NEM_USB" "$UUID" <<'PY'

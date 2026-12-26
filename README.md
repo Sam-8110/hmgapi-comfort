@@ -96,7 +96,7 @@ Tried it on another Hyundai, Kia, or Genesis Gen5W vehicle? Open a [Car Compatib
 
 `build.sh` automatically downloads and SHA-256-verifies the official **[Open-HMG/HMG-API](https://github.com/Open-HMG/HMG-API)** Mod SDK pinned in [`hmgapi-sdk.json`](hmgapi-sdk.json), compiles `Comfort.apk` targeting Android 4.4.2 (`API 19`), runs all host policy unit tests (`hmgapi-comfort/tools/unit/test.sh`), package tests (`hmgapi-comfort/test.sh`), and head-unit `mksh` script checks (`check-scripts.sh`), and writes signed HMG-API + NEMESIS packages into `dist/`.
 
-Official releases are signed with author key **`28ad71e0-07c0-8e61-8bf3-380cc71f9280`** (`lemoyneiv`).
+Official releases are signed with author key **`5aa22839-7070-8177-9660-14941b7463c5`** (`lemoyneiv`). *(Releases prior to `v1.2.0` were signed with an earlier lost key `28ad71e0-07c0-8e61-8bf3-380cc71f9280`; if HMG-API reports a different author when upgrading from `v1.1.x`, remove the old mod, tap **Apply changes**, install the new version, and tap **Apply changes** — your settings are kept.)*
 
 ---
 

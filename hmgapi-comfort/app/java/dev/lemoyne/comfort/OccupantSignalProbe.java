@@ -2,9 +2,11 @@ package dev.lemoyne.comfort;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
+import java.io.BufferedReader;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
+import java.io.FileReader;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.net.InetAddress;
@@ -14,8 +16,9 @@ import java.net.Socket;
 import java.util.Map;
 
 /**
- * Lightweight, read-only Gen5W UID-1000 cabin telemetry bridge between {@link WelcomeDaemon}
- * and {@link ComfortEngine} over {@code 127.0.0.1}:
+ * Lightweight Gen5W UID-1000 cabin telemetry bridge between {@link WelcomeDaemon}
+ * and {@link ComfortEngine} (transported over a peer-UID-authenticated Android
+ * {@code LocalSocket} in production via {@link LocalBridge}):
  *  - Front-passenger occupancy & buckle detection ({@code HSCAN} + {@code SYS})
  *  - Optional seat climate hardware capability detection ({@code BCM} + {@code USM})
  *  - Ignition / IGN3 / Mobis BlackScreen / AV-Off / Display-Off state ({@code BCM}, {@code DATC},
@@ -24,6 +27,8 @@ import java.util.Map;
  */
 public final class OccupantSignalProbe {
 
+    public static final String LOCAL_SOCKET_NAME = "hmgapi.comfort.bridge";
+    public static final String APP_PACKAGE = "dev.lemoyne.comfort";
     public static final int DEFAULT_PORT = 35821;
 
     public static final int TEMP_UNIT_UNKNOWN = -1;
@@ -606,9 +611,44 @@ public final class OccupantSignalProbe {
         }
     }
 
-    // ---- Loopback Server & Client (UID 1000 WelcomeDaemon <-> Comfort App) ----
+    // ---- Peer-UID Authorization & Wire Protocol Helpers ----
 
-    private static void writeFrame(DataOutputStream out, String s) throws IOException {
+    /**
+     * Authorizes only root (0), system (1000), or the resolved UID of {@code dev.lemoyne.comfort}.
+     */
+    public static boolean isAuthorizedPeerUid(int peerUid, int appUid) {
+        if (peerUid == 0 || peerUid == 1000) return true;
+        return appUid > 0 && peerUid == appUid;
+    }
+
+    public static int parsePackageUidFromPackagesList(String packageName, File listFile) {
+        if (packageName == null || packageName.isEmpty() || listFile == null || !listFile.isFile()) {
+            return -1;
+        }
+        BufferedReader br = null;
+        try {
+            br = new BufferedReader(new FileReader(listFile));
+            String prefix = packageName + " ";
+            String line;
+            while ((line = br.readLine()) != null) {
+                if (line.startsWith(prefix)) {
+                    String rest = line.substring(prefix.length()).trim();
+                    int sp = rest.indexOf(' ');
+                    String uidTok = sp > 0 ? rest.substring(0, sp) : rest;
+                    int uid = Integer.parseInt(uidTok);
+                    return uid > 0 ? uid : -1;
+                }
+            }
+        } catch (Throwable ignored) {
+        } finally {
+            if (br != null) {
+                try { br.close(); } catch (Throwable ignored) {}
+            }
+        }
+        return -1;
+    }
+
+    static void writeFrame(DataOutputStream out, String s) throws IOException {
         byte[] b = (s == null ? "" : s).getBytes("UTF-8");
         out.writeInt(b.length);
         if (b.length > 0) {
@@ -616,7 +656,7 @@ public final class OccupantSignalProbe {
         }
     }
 
-    private static String readFrame(DataInputStream in) throws IOException {
+    static String readFrame(DataInputStream in) throws IOException {
         int len = in.readInt();
         if (len < 0 || len > MAX_FRAME_BYTES) {
             throw new IOException("invalid frame length: " + len);
@@ -629,24 +669,98 @@ public final class OccupantSignalProbe {
         return new String(b, "UTF-8");
     }
 
+    /**
+     * Shared request dispatcher used by {@link LocalBridge.Server} (Android production) and
+     * {@link LoopbackServer} (host JVM tests). Always refuses standalone vehicle/settings RPCs
+     * when {@code standaloneAllowed} is false, {@code standaloneBridge} is null, or
+     * {@link StandaloneVehicleBridge#isHmgApiComfortActive()} is true.
+     */
+    static void handleRequest(
+            DataInputStream in,
+            DataOutputStream out,
+            OccupantSignalProbe probe,
+            StandaloneVehicleBridge standaloneBridge,
+            boolean standaloneAllowed) throws IOException {
+        String cmd = readFrame(in);
+        boolean allowStandalone = standaloneAllowed
+                && standaloneBridge != null
+                && !StandaloneVehicleBridge.isHmgApiComfortActive();
+        if ("PING".equals(cmd)) {
+            writeFrame(out, "1");
+            out.flush();
+        } else if ("OCCUPANCY".equals(cmd)) {
+            PassengerPresence p = probe.readPassengerPresence();
+            writeFrame(out, p.encode());
+            out.flush();
+        } else if ("CABIN_STATE".equals(cmd)) {
+            CabinState c = probe.readCabinState();
+            writeFrame(out, c.encode());
+            out.flush();
+        } else if ("WAKE".equals(cmd)) {
+            probe.onWake();
+            if (allowStandalone) {
+                standaloneBridge.onWake();
+            }
+            writeFrame(out, "1");
+            out.flush();
+        } else if ("VEHICLE_READ".equals(cmd)) {
+            if (allowStandalone) {
+                CabinState c = probe.readCabinState();
+                Map<String, String> v = standaloneBridge.readVehicleMap(c);
+                writeFrame(out, StandaloneVehicleBridge.encodeVehicleMap(v));
+            } else {
+                writeFrame(out, "");
+            }
+            out.flush();
+        } else if ("VEHICLE_CMD".equals(cmd)) {
+            String cName = readFrame(in);
+            String a0 = readFrame(in);
+            String a1 = readFrame(in);
+            if (allowStandalone) {
+                writeFrame(out, standaloneBridge.executeCommand(cName, a0, a1));
+            } else {
+                writeFrame(out, "ERR:refused: managed by HMG-API");
+            }
+            out.flush();
+        } else if ("GET_SETTINGS".equals(cmd)) {
+            writeFrame(out, allowStandalone ? standaloneBridge.loadSettingsJson() : "");
+            out.flush();
+        } else if ("SAVE_SETTINGS".equals(cmd)) {
+            String json = readFrame(in);
+            writeFrame(out, (allowStandalone && standaloneBridge.saveSettingsJson(json)) ? "1" : "0");
+            out.flush();
+        }
+    }
+
+    /** Host-JVM loopback test harness (production Android IPC uses {@link LocalBridge}). */
     public static final class LoopbackServer {
         private final OccupantSignalProbe probe;
         private final StandaloneVehicleBridge standaloneBridge;
+        private final boolean standaloneAllowed;
         private final ServerSocket serverSocket;
         private volatile boolean running = true;
         private volatile long lastClientNano = 0L;
         private Thread acceptThread;
 
         public LoopbackServer(OccupantSignalProbe probe, int port) throws IOException {
-            this(probe, port, null);
+            this(probe, port, null, false);
         }
 
         public LoopbackServer(
                 OccupantSignalProbe probe,
                 int port,
                 StandaloneVehicleBridge standaloneBridge) throws IOException {
+            this(probe, port, standaloneBridge, standaloneBridge != null);
+        }
+
+        public LoopbackServer(
+                OccupantSignalProbe probe,
+                int port,
+                StandaloneVehicleBridge standaloneBridge,
+                boolean standaloneAllowed) throws IOException {
             this.probe = probe;
             this.standaloneBridge = standaloneBridge;
+            this.standaloneAllowed = standaloneAllowed;
             ServerSocket ss = new ServerSocket();
             try {
                 ss.setReuseAddress(true);
@@ -722,41 +836,7 @@ public final class OccupantSignalProbe {
             lastClientNano = System.nanoTime();
             DataInputStream in = new DataInputStream(new BufferedInputStream(client.getInputStream(), 256));
             DataOutputStream out = new DataOutputStream(new BufferedOutputStream(client.getOutputStream(), 512));
-            String cmd = readFrame(in);
-            if ("OCCUPANCY".equals(cmd)) {
-                PassengerPresence p = probe.readPassengerPresence();
-                writeFrame(out, p.encode());
-                out.flush();
-            } else if ("CABIN_STATE".equals(cmd)) {
-                CabinState c = probe.readCabinState();
-                writeFrame(out, c.encode());
-                out.flush();
-            } else if ("WAKE".equals(cmd)) {
-                probe.onWake();
-                if (standaloneBridge != null) {
-                    standaloneBridge.onWake();
-                }
-                writeFrame(out, "1");
-                out.flush();
-            } else if ("VEHICLE_READ".equals(cmd) && standaloneBridge != null) {
-                CabinState c = probe.readCabinState();
-                Map<String, String> v = standaloneBridge.readVehicleMap(c);
-                writeFrame(out, StandaloneVehicleBridge.encodeVehicleMap(v));
-                out.flush();
-            } else if ("VEHICLE_CMD".equals(cmd) && standaloneBridge != null) {
-                String cName = readFrame(in);
-                String a0 = readFrame(in);
-                String a1 = readFrame(in);
-                writeFrame(out, standaloneBridge.executeCommand(cName, a0, a1));
-                out.flush();
-            } else if ("GET_SETTINGS".equals(cmd) && standaloneBridge != null) {
-                writeFrame(out, standaloneBridge.loadSettingsJson());
-                out.flush();
-            } else if ("SAVE_SETTINGS".equals(cmd) && standaloneBridge != null) {
-                String json = readFrame(in);
-                writeFrame(out, standaloneBridge.saveSettingsJson(json) ? "1" : "0");
-                out.flush();
-            }
+            handleRequest(in, out, probe, standaloneBridge, standaloneAllowed);
         }
     }
 

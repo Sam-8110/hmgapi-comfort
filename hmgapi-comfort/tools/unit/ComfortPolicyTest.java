@@ -939,6 +939,65 @@ public final class ComfortPolicyTest {
                 check("Loopback standalone: SAVE_SETTINGS + GET_SETTINGS round-trips JSON",
                         "true:{\"heat_high_f\":22,\"vent_enabled\":true}",
                         saved + ":" + sbCli.queryStandaloneSettings());
+                OccupantSignalProbe.LoopbackServer hmgSrv =
+                        new OccupantSignalProbe.LoopbackServer(standaloneProbe, 0, bridge, false);
+                hmgSrv.start();
+                try {
+                    OccupantSignalProbe.LoopbackClient hmgCli =
+                            new OccupantSignalProbe.LoopbackClient(hmgSrv.getLocalPort(), plainProbe);
+                    int wheelBefore = simWheel[0];
+                    int consentBefore = simConsentCalls[0];
+                    check("HMG-API mode: CABIN_STATE still served over bridge",
+                            "24.0", hmgCli.queryCabinState().outsideTempF);
+                    check("HMG-API mode: VEHICLE_READ refused (empty map)",
+                            "0", String.valueOf(hmgCli.queryVehicleReadings().size()));
+                    check("HMG-API mode: VEHICLE_CMD refused and does not invoke backend",
+                            "ERR:refused: managed by HMG-API/" + wheelBefore + "/" + consentBefore,
+                            hmgCli.executeVehicleCommand("wheel_heat", "off")
+                                    + "/" + simWheel[0] + "/" + simConsentCalls[0]);
+                    check("HMG-API mode: VEHICLE_CMD startup_notice refused",
+                            "ERR:refused: managed by HMG-API/" + consentBefore,
+                            hmgCli.executeVehicleCommand("startup_notice", "dismiss")
+                                    + "/" + simConsentCalls[0]);
+                    check("HMG-API mode: GET_SETTINGS refused (empty string)",
+                            "", hmgCli.queryStandaloneSettings());
+                    check("HMG-API mode: SAVE_SETTINGS refused and preserves existing file",
+                            "false:{\"heat_high_f\":22,\"vent_enabled\":true}",
+                            hmgCli.saveStandaloneSettings("{\"heat_high_f\":99}")
+                                    + ":" + bridge.loadSettingsJson());
+                } finally {
+                    hmgSrv.stop();
+                }
+
+                // Peer-UID authorization & packages.list parser checks (for LocalBridge)
+                check("Peer UID auth: root (0) authorized",
+                        "true", String.valueOf(OccupantSignalProbe.isAuthorizedPeerUid(0, -1)));
+                check("Peer UID auth: system (1000) authorized",
+                        "true", String.valueOf(OccupantSignalProbe.isAuthorizedPeerUid(1000, -1)));
+                check("Peer UID auth: matching dev.lemoyne.comfort UID authorized",
+                        "true", String.valueOf(OccupantSignalProbe.isAuthorizedPeerUid(10214, 10214)));
+                check("Peer UID auth: foreign app UID rejected",
+                        "false", String.valueOf(OccupantSignalProbe.isAuthorizedPeerUid(10215, 10214)));
+                check("Peer UID auth: unresolved app UID rejects non-system caller",
+                        "false", String.valueOf(OccupantSignalProbe.isAuthorizedPeerUid(10214, -1)));
+                check("Peer UID auth: negative peer UID rejected",
+                        "false", String.valueOf(OccupantSignalProbe.isAuthorizedPeerUid(-1, 10214)));
+
+                File pkgList = new File(tmpDir, "packages.list");
+                StandaloneVehicleBridge.writeAtomicUtf8(pkgList,
+                        "dev.lemoyne.comfort.evil 10999 0 /data/data/dev.lemoyne.comfort.evil default\n"
+                                + "dev.lemoyne.comfort 10214 0 /data/data/dev.lemoyne.comfort default\n"
+                                + "com.example.other 10215 0 /data/data/com.example.other default\n");
+                check("packages.list parser: matches exact dev.lemoyne.comfort UID and ignores prefix decoy",
+                        "10214",
+                        String.valueOf(OccupantSignalProbe.parsePackageUidFromPackagesList(
+                                OccupantSignalProbe.APP_PACKAGE, pkgList)));
+                check("packages.list parser: missing package returns -1",
+                        "-1",
+                        String.valueOf(OccupantSignalProbe.parsePackageUidFromPackagesList(
+                                "dev.lemoyne.missing", pkgList)));
+                pkgList.delete();
+
                 int boundPort = sbSrv.getLocalPort();
                 sbSrv.stop();
                 OccupantSignalProbe.LoopbackServer rebound =
