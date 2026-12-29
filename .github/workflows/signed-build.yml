@@ -1,0 +1,73 @@
+name: Signed package build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  signed-build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Require persistent signing keys
+        env:
+          AUTHOR_KEY: ${{ secrets.HMGAPI_AUTHOR_KEY_B64 }}
+          APP_KEY: ${{ secrets.HMGAPI_APP_KEY_B64 }}
+        run: |
+          test -n "$AUTHOR_KEY" || { echo "::error::Missing HMGAPI_AUTHOR_KEY_B64 repository secret"; exit 1; }
+          test -n "$APP_KEY" || { echo "::error::Missing HMGAPI_APP_KEY_B64 repository secret"; exit 1; }
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build components
+        run: |
+          sdkmanager "platforms;android-19" "build-tools;35.0.0"
+
+      - name: Restore persistent signing keys
+        env:
+          AUTHOR_KEY_B64: ${{ secrets.HMGAPI_AUTHOR_KEY_B64 }}
+          APP_KEY_B64: ${{ secrets.HMGAPI_APP_KEY_B64 }}
+        run: |
+          install -d -m 700 "$HOME/.hmgapi"
+          printf '%s' "$AUTHOR_KEY_B64" | base64 --decode > "$HOME/.hmgapi/author.key"
+          printf '%s' "$APP_KEY_B64" | base64 --decode > "$HOME/.hmgapi/hmgapi-comfort-app.p12"
+          chmod 600 "$HOME/.hmgapi/author.key" "$HOME/.hmgapi/hmgapi-comfort-app.p12"
+          test -s "$HOME/.hmgapi/author.key"
+          test -s "$HOME/.hmgapi/hmgapi-comfort-app.p12"
+
+      - name: Build, test, and sign packages
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
+          HMGAPI_KEY: ${{ github.workspace }}/../.hmgapi/author.key
+          HMGAPI_APP_KEY: ${{ github.workspace }}/../.hmgapi/hmgapi-comfort-app.p12
+        run: |
+          # Use explicit paths under HOME; no signing material is printed or uploaded.
+          export HMGAPI_KEY="$HOME/.hmgapi/author.key"
+          export HMGAPI_APP_KEY="$HOME/.hmgapi/hmgapi-comfort-app.p12"
+          sh ./build.sh
+
+      - name: Upload signed packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: hmgapi-comfort-signed-packages
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
