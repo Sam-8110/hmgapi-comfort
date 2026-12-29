@@ -560,8 +560,8 @@ final class ComfortWidgets {
             if (!Float.isNaN(liveVal)) {
                 float mx = xFor(liveVal, left, width, minT, maxT);
                 String tag = metric
-                        ? (ComfortPolicy.formatTenths(ambientC) + "°C Now")
-                        : (Math.round(ambientF) + "°F Now");
+                        ? (ComfortPolicy.formatTenths(ambientC) + "°C 현재")
+                        : (Math.round(ambientF) + "°F 현재");
                 textPaint.setTextSize(11.5f * sp);
                 float tw = textPaint.measureText(tag) + 12f * d;
                 float pillLeft = Math.max(left, Math.min(right - tw, mx - tw * 0.5f));
