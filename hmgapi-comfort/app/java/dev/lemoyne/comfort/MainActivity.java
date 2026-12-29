@@ -78,7 +78,7 @@ public final class MainActivity extends Activity implements ComfortEngine.Listen
     // Overview & Startup controls
     private TextView lblCabinCardSub;
     private LinearLayout rearSeatsRow;
-    private ComfortWidgets.SeatTileView tileDriver;
+    private ComfortWidgets.SeatTileView tile주행r;
     private ComfortWidgets.SeatTileView tilePassenger;
     private ComfortWidgets.SeatTileView tileRearLeft;
     private ComfortWidgets.SeatTileView tileRearRight;
@@ -434,18 +434,18 @@ public final class MainActivity extends Activity implements ComfortEngine.Listen
         boolean ventOk = latestCaps.isFrontVentSupported();
         if (activeTab == TAB_OVERVIEW) {
             pageTitle.setText("개요 및 시동");
-            pageSubtitle.setText("Live cabin seat telemetry, recent actions, and startup safety screen dismissal");
+            pageSubtitle.setText("실내 좌석 상태, 최근 작동 기록 및 시동 안전 안내 자동 닫기");
         } else if (activeTab == TAB_CLIMATE) {
             pageTitle.setText("공조 및 좌석");
             pageSubtitle.setText(ventOk
-                    ? "Automatic heating, summer ventilation, and companion seat policies on start or charging"
-                    : "Automatic seat & wheel heating and companion seat policies on start or charging");
+                    ? "시동 또는 충전 시 자동 열선·여름철 통풍 및 동승석 설정"
+                    : "시동 또는 충전 시 자동 좌석·핸들 열선 및 동승석 설정");
         } else {
             String unitTag = latestMetric ? "(°C)" : "(°F)";
             pageTitle.setText("온도 기준 설정");
             pageSubtitle.setText(ventOk
-                    ? "Outside temperature triggers " + unitTag + " for multi-stage heating and ventilation"
-                    : "Outside temperature triggers " + unitTag + " for multi-stage winter seat and wheel heating");
+                    ? "외부 온도 기준 " + unitTag + "에 따라 단계별 열선 및 통풍 작동"
+                    : "외부 온도 기준 " + unitTag + "에 따라 겨울철 좌석 및 핸들 열선 단계별 작동");
         }
     }
 
@@ -465,14 +465,14 @@ public final class MainActivity extends Activity implements ComfortEngine.Listen
                 "실내 공조 상태", "좌석 열선 및 통풍 단계", cabinHdr));
         lblCabinCardSub = cabinHdr[1];
 
-        tileDriver = new ComfortWidgets.SeatTileView(this, "운전석");
+        tile주행r = new ComfortWidgets.SeatTileView(this, "운전석");
         tilePassenger = new ComfortWidgets.SeatTileView(this, "동승석");
         tileRearLeft = new ComfortWidgets.SeatTileView(this, "뒷좌석 왼쪽");
         tileRearRight = new ComfortWidgets.SeatTileView(this, "뒷좌석 오른쪽");
 
         LinearLayout frontSeats = new LinearLayout(this);
         frontSeats.setOrientation(LinearLayout.HORIZONTAL);
-        frontSeats.addView(tileDriver, colWeight(0, 5));
+        frontSeats.addView(tile주행r, colWeight(0, 5));
         frontSeats.addView(tilePassenger, colWeight(5, 0));
         LinearLayout.LayoutParams fsLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -597,7 +597,7 @@ public final class MainActivity extends Activity implements ComfortEngine.Listen
         // Left Card: Automatic Climate Feature Switches
         LinearLayout featCard = m3Card();
         featCard.addView(cardHeader(ComfortIcons.AUTO_CLIMATE, PRIMARY_CONT, ON_PRIMARY_CONT,
-                "자동 공조", "Triggered on EV Ready & plugged-in cabin sessions"));
+                "자동 공조", "Triggered on 주행 준비 & plugged-in cabin sessions"));
 
         swClimate = new ComfortWidgets.M3Switch(this, current.climateEnabled, new ComfortWidgets.ToggleListener() {
             @Override
@@ -606,7 +606,7 @@ public final class MainActivity extends Activity implements ComfortEngine.Listen
             }
         });
         LinearLayout r1 = switchRow(ComfortIcons.PLAY_BOLT, PRIMARY_CONT, ON_PRIMARY_CONT,
-                "Auto seat & wheel climate", "Evaluate ambient temp on EV Ready & plugged-in cabin power", swClimate);
+                "Auto seat & wheel climate", "Evaluate ambient temp on 주행 준비 & plugged-in cabin power", swClimate);
         LinearLayout.LayoutParams r1Lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         r1Lp.topMargin = d(10);
@@ -649,7 +649,7 @@ public final class MainActivity extends Activity implements ComfortEngine.Listen
         LinearLayout polCard = m3Card();
         TextView[] polHdr = new TextView[2];
         polCard.addView(cardHeaderRefs(ComfortIcons.SEAT_WAVE, SECONDARY_CONT, ON_SECONDARY_CONT,
-                "동승석 및 뒷좌석", "How other seats track the driver's target level", polHdr));
+                "동승석 및 뒷좌석", "다른 좌석이 운전석 설정 단계를 따르는 방식", polHdr));
         lblPolCardTitle = polHdr[0];
         lblPolCardSub = polHdr[1];
 
@@ -681,7 +681,7 @@ public final class MainActivity extends Activity implements ComfortEngine.Listen
         paText.setPadding(d(10), 0, d(8), 0);
         paText.addView(label("동승자 감지 시에만 작동", 13.5f, ON_SURFACE, true));
         lblPassengerAutoSub = label(
-                "Uses seat weight & buckle sensors (auto-applies on late boarding)",
+                "좌석 하중 및 안전벨트 센서를 사용합니다. 늦게 탑승해도 자동 적용됩니다.",
                 11.5f, ON_SURFACE_VAR, false);
         paText.addView(lblPassengerAutoSub);
         passengerAutoRow.addView(paText, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -778,23 +778,23 @@ public final class MainActivity extends Activity implements ComfortEngine.Listen
 
         winterCard = m3Card();
         winterCard.addView(cardHeader(ComfortIcons.HEAT_WAVES, PRIMARY_CONT, ON_PRIMARY_CONT,
-                "겨울철 난방", "Triggers when outside temp is at or below threshold"));
+                "겨울철 난방", "외부 온도가 설정값 이하일 때 작동"));
 
         lblHeatHigh = new TextView(this);
         lblHeatMed = new TextView(this);
         lblHeatLow = new TextView(this);
         lblWheelF = new TextView(this);
 
-        winterCard.addView(thresholdRow("Driver High (Level 3)", "≤ Coldest tier", lblHeatHigh, 0, 10));
+        winterCard.addView(thresholdRow("운전석 강 (3단계)", "이 온도 이하에서 작동", lblHeatHigh, 0, 10));
         winterCard.addView(hairline(6));
-        winterCard.addView(thresholdRow("Driver Medium (Level 2)", "≤ Mid cold tier", lblHeatMed, 1, 0));
+        winterCard.addView(thresholdRow("운전석 중 (2단계)", "이 온도 이하에서 작동", lblHeatMed, 1, 0));
         winterCard.addView(hairline(6));
-        winterCard.addView(thresholdRow("Driver Low (Level 1)", "≤ Mild chill tier", lblHeatLow, 2, 0));
+        winterCard.addView(thresholdRow("운전석 약 (1단계)", "이 온도 이하에서 작동", lblHeatLow, 2, 0));
         winterCard.addView(hairline(6));
-        winterCard.addView(thresholdRow("Steering Wheel Heat", "≤ Independent trigger", lblWheelF, 3, 0));
+        winterCard.addView(thresholdRow("핸들 열선", "별도 작동 기준", lblWheelF, 3, 0));
 
         lblWinterBluelinkNote = label(
-                "Active Bluelink remote climate is automatically preserved when starting or entering the cabin.",
+                "Bluelink 원격 공조가 작동 중이면 시동을 걸거나 탑승해도 해당 공조 상태를 유지합니다.",
                 12f, ON_SURFACE_VAR, false);
         lblWinterBluelinkNote.setVisibility(View.GONE);
         LinearLayout.LayoutParams wnp = new LinearLayout.LayoutParams(
@@ -804,20 +804,20 @@ public final class MainActivity extends Activity implements ComfortEngine.Listen
 
         summerCard = m3Card();
         summerCard.addView(cardHeader(ComfortIcons.BREEZE, TERTIARY_CONT, ON_TERTIARY_CONT,
-                "여름철 통풍", "Triggers when outside temp is at or above threshold"));
+                "여름철 통풍", "외부 온도가 설정값 이상일 때 작동"));
 
         lblVentLow = new TextView(this);
         lblVentMed = new TextView(this);
         lblVentHigh = new TextView(this);
 
-        summerCard.addView(thresholdRow("Front Low (Level 1)", "≥ Warm tier", lblVentLow, 4, 10));
+        summerCard.addView(thresholdRow("앞좌석 약 (1단계)", "이 온도 이상에서 작동", lblVentLow, 4, 10));
         summerCard.addView(hairline(6));
-        summerCard.addView(thresholdRow("Front Medium (Level 2)", "≥ Hot tier", lblVentMed, 5, 0));
+        summerCard.addView(thresholdRow("앞좌석 중 (2단계)", "이 온도 이상에서 작동", lblVentMed, 5, 0));
         summerCard.addView(hairline(6));
-        summerCard.addView(thresholdRow("Front High (Level 3)", "≥ Peak heat tier", lblVentHigh, 6, 0));
+        summerCard.addView(thresholdRow("앞좌석 강 (3단계)", "이 온도 이상에서 작동", lblVentHigh, 6, 0));
 
         TextView note = label(
-                "Active Bluelink remote climate is automatically preserved when starting or entering the cabin.",
+                "Bluelink 원격 공조가 작동 중이면 시동을 걸거나 탑승해도 해당 공조 상태를 유지합니다.",
                 12f, ON_SURFACE_VAR, false);
         LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -917,7 +917,7 @@ public final class MainActivity extends Activity implements ComfortEngine.Listen
         if (lblCabinCardSub != null) {
             lblCabinCardSub.setText(ventOk
                     ? "좌석 열선 및 통풍 단계"
-                    : "Live seat heat levels");
+                    : "좌석 열선 작동 단계");
         }
         if (rearSeatsRow != null) {
             rearSeatsRow.setVisibility(anyRearOk ? View.VISIBLE : View.GONE);
@@ -938,16 +938,16 @@ public final class MainActivity extends Activity implements ComfortEngine.Listen
         if (lblPolCardTitle != null && lblPolCardSub != null) {
             if (anyRearOk) {
                 lblPolCardTitle.setText("동승석 및 뒷좌석");
-                lblPolCardSub.setText("How other seats track the driver's target level");
+                lblPolCardSub.setText("다른 좌석이 운전석 설정 단계를 따르는 방식");
             } else {
-                lblPolCardTitle.setText("Front Passenger Seat");
-                lblPolCardSub.setText("How the passenger seat tracks the driver's target level");
+                lblPolCardTitle.setText("동승석");
+                lblPolCardSub.setText("동승석이 운전석 설정 단계를 따르는 방식");
             }
         }
         if (lblPassengerPolSub != null) {
             lblPassengerPolSub.setText(ventOk
-                    ? "  ·  Heating & summer ventilation"
-                    : "  ·  Winter heating");
+                    ? "  ·  열선 및 여름철 통풍"
+                    : "  ·  겨울철 열선");
         }
         if (rearPolHairline != null && rearLeftBlock != null && rearRightBlock != null) {
             rearPolHairline.setVisibility(anyRearOk ? View.VISIBLE : View.GONE);
@@ -1006,7 +1006,7 @@ public final class MainActivity extends Activity implements ComfortEngine.Listen
         if (s.connected) {
             styleChip(lblConnChip, "연결됨 · " + modeTag, OK_CONT, ON_OK_CONT);
         } else {
-            styleChip(lblConnChip, "Waiting · " + modeTag, SURFACE_HIGH, ON_SURFACE_VAR);
+            styleChip(lblConnChip, "대기 중 · " + modeTag, SURFACE_HIGH, ON_SURFACE_VAR);
         }
 
         // Ambient temperature (respecting vehicle °C vs °F unit setting)
@@ -1036,33 +1036,33 @@ public final class MainActivity extends Activity implements ComfortEngine.Listen
         boolean cabinOn = ComfortPolicy.isBcmSeatClimateReady(r) || latestCabin.ignOn == 1;
         boolean evOff = r != null && "0".equals(r.get("hv.ready"));
         if (evReady) {
-            styleChip(chipEv, "EV Ready", OK_CONT, ON_OK_CONT);
+            styleChip(chipEv, "주행 준비", OK_CONT, ON_OK_CONT);
         } else if (charging && cabinOn) {
-            styleChip(chipEv, "Charge · ON", OK_CONT, ON_OK_CONT);
+            styleChip(chipEv, "충전 중 · 전원 켜짐", OK_CONT, ON_OK_CONT);
         } else if (charging && latestCabin.ignOn == 0) {
-            styleChip(chipEv, "Charge · ACC", TERTIARY_CONT, ON_TERTIARY_CONT);
+            styleChip(chipEv, "충전 중 · ACC", TERTIARY_CONT, ON_TERTIARY_CONT);
         } else if (charging) {
             styleChip(chipEv, "충전 중", TERTIARY_CONT, ON_TERTIARY_CONT);
         } else if (cabinOn) {
             styleChip(chipEv, "실내 전원 켜짐", SECONDARY_CONT, ON_SECONDARY_CONT);
         } else {
-            styleChip(chipEv, evOff ? "Standby" : "전기차 --", SURFACE_HIGH, ON_SURFACE_VAR);
+            styleChip(chipEv, evOff ? "대기" : "전기차 --", SURFACE_HIGH, ON_SURFACE_VAR);
         }
 
-        boolean inPark = r != null && "1".equals(r.get("gear.park"));
-        boolean inDrive = r != null && "0".equals(r.get("gear.park"));
-        styleChip(chipGear, inPark ? "Park" : (inDrive ? "Drive" : "기어 --"),
-                inPark ? SECONDARY_CONT : SURFACE_HIGH,
-                inPark ? ON_SECONDARY_CONT : ON_SURFACE_VAR);
+        boolean in주차 = r != null && "1".equals(r.get("gear.park"));
+        boolean in주행 = r != null && "0".equals(r.get("gear.park"));
+        styleChip(chipGear, in주차 ? "주차" : (in주행 ? "주행" : "기어 --"),
+                in주차 ? SECONDARY_CONT : SURFACE_HIGH,
+                in주차 ? ON_SECONDARY_CONT : ON_SURFACE_VAR);
 
         boolean wheelOn = r != null && "1".equals(r.get("wheel_heat"));
         boolean wheelOff = r != null && "0".equals(r.get("wheel_heat"));
-        styleChip(chipWheel, wheelOn ? "Wheel On" : (wheelOff ? "Wheel Off" : "핸들 --"),
+        styleChip(chipWheel, wheelOn ? "핸들 열선 켜짐" : (wheelOff ? "핸들 열선 꺼짐" : "핸들 --"),
                 wheelOn ? PRIMARY_CONT : SURFACE_HIGH,
                 wheelOn ? ON_PRIMARY_CONT : ON_SURFACE_VAR);
 
         // Cabin live seat tiles + passenger occupancy badge
-        updateSeatTile(tileDriver, r, "driver", ventSupported);
+        updateSeatTile(tile주행r, r, "driver", ventSupported);
         updateSeatTile(tilePassenger, r, "passenger", ventSupported);
         updateSeatTile(tileRearLeft, r, "rear_left", false);
         updateSeatTile(tileRearRight, r, "rear_right", false);
@@ -1124,11 +1124,11 @@ public final class MainActivity extends Activity implements ComfortEngine.Listen
         swPassengerAuto.setChecked(c.passengerAutoDetect, false);
         passengerAutoRow.setAlpha(!ComfortConfig.POLICY_OFF.equals(c.passengerPolicy) ? 1f : 0.45f);
         if (latestPresence.available) {
-            lblPassengerAutoSub.setText("Seat sensor: "
+            lblPassengerAutoSub.setText("좌석 감지 센서: "
                     + (latestPresence.occupied ? "탑승 감지" : "비어 있음")
-                    + " · auto-applies on late boarding");
+                    + " · 늦게 탑승해도 자동 적용");
         } else {
-            lblPassengerAutoSub.setText("Uses seat weight & buckle sensors (auto-applies on late boarding)");
+            lblPassengerAutoSub.setText("좌석 하중 및 안전벨트 센서를 사용합니다. 늦게 탑승해도 자동 적용됩니다.");
         }
         segRearLeft.setValue(c.rearLeftPolicy);
         segRearRight.setValue(c.rearRightPolicy);
@@ -1197,8 +1197,8 @@ public final class MainActivity extends Activity implements ComfortEngine.Listen
 
     private static String welcomeSubText(boolean standalone) {
         return standalone
-                ? "Confirms the startup safety screen on cold boot and QuickBoot wake"
-                : "Confirms the startup safety screen on cold boot and QuickBoot wake (requires HMG-API startup notice permission)";
+                ? "최초 부팅 및 QuickBoot 재시작 시 시동 안전 안내를 자동으로 확인합니다."
+                : "최초 부팅 및 QuickBoot 재시작 시 시동 안전 안내를 자동으로 확인합니다. (requires HMG-API startup notice permission)";
     }
 
     private LinearLayout switchRow(int iconKind, int badgeBg, int badgeFg,
