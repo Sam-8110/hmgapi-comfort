@@ -54,10 +54,6 @@ jobs:
           test -s "$HOME/.hmgapi/hmgapi-comfort-app.p12"
 
       - name: Build, test, and sign packages
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
-          HMGAPI_KEY: ${{ github.workspace }}/../.hmgapi/author.key
-          HMGAPI_APP_KEY: ${{ github.workspace }}/../.hmgapi/hmgapi-comfort-app.p12
         run: |
           # Use explicit paths under HOME; no signing material is printed or uploaded.
           export HMGAPI_KEY="$HOME/.hmgapi/author.key"
