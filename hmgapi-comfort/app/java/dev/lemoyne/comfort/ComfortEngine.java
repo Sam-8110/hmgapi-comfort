@@ -215,8 +215,8 @@ public final class ComfortEngine {
     private volatile OccupantSignalProbe.SeatCapabilities seatCaps =
             OccupantSignalProbe.SeatCapabilities.UNKNOWN;
     private volatile int tempUnit = OccupantSignalProbe.TEMP_UNIT_UNKNOWN;
-    private volatile String lastClimateStatus = "Waiting for vehicle start";
-    private volatile String lastWelcomeStatus = "Armed for startup";
+    private volatile String lastClimateStatus = "차량 시동 대기 중";
+    private volatile String lastWelcomeStatus = "시동 감지 대기 중";
     private volatile boolean connected;
     private volatile boolean standaloneMode;
     private volatile boolean running;
@@ -772,7 +772,7 @@ public final class ComfortEngine {
                     if (!forceWelcomeRun && occupancyClient.pingDaemon()) {
                         // WelcomeDaemon already owns cold-boot dismissal; skip duplicate command
                         welcomeTracker.markDone();
-                        lastWelcomeStatus = stamp("Dismissed on start (fast-path)");
+                        lastWelcomeStatus = stamp("시동 시 안내 닫힘 (빠른 처리)");
                     }
                 }
 
@@ -941,7 +941,7 @@ public final class ComfortEngine {
                     }
                 } else if (showingAccStandbyNote && !driveTracker.isCompleted()) {
                     showingAccStandbyNote = false;
-                    lastClimateStatus = "Waiting for vehicle start";
+                    lastClimateStatus = "차량 시동 대기 중";
                 }
 
                 notifyListeners();
@@ -974,7 +974,7 @@ public final class ComfortEngine {
                 welcomeTracker.markDone();
                 welcomeAttempts = 0;
                 outOfParkWelcomeChecks = 0;
-                lastWelcomeStatus = stamp("Dismissed on start (fast-path)");
+                lastWelcomeStatus = stamp("시동 시 안내 닫힘 (빠른 처리)");
                 Log.i(TAG, "[hmgapi-comfort] startup_notice -> already dismissed by WelcomeDaemon");
             } else if ((msg.contains("isn't in P") || msg.contains("not in P")) && !manual) {
                 Map<String, String> pCheck = lastReadings;
@@ -1029,7 +1029,7 @@ public final class ComfortEngine {
                 welcomeAttempts = 0;
                 outOfParkWelcomeChecks = 0;
             }
-            lastWelcomeStatus = stamp("Error: " + e.getMessage());
+            lastWelcomeStatus = stamp("오류: " + e.getMessage());
         }
     }
 
@@ -1099,12 +1099,12 @@ public final class ComfortEngine {
                         || SystemClock.elapsedRealtime() - tempValidSince >= 10000L) {
                     break;
                 }
-                lastClimateStatus = stamp("Waiting for seat climate controller...");
+                lastClimateStatus = stamp("좌석 공조 제어기 대기 중...");
                 notifyListeners();
                 sleepQuietly(1000);
                 continue;
             }
-            lastClimateStatus = stamp("Waiting for valid outside temperature...");
+            lastClimateStatus = stamp("유효한 외기 온도 대기 중...");
             notifyListeners();
             sleepQuietly(1500);
         }
@@ -1123,7 +1123,7 @@ public final class ComfortEngine {
 
         if (!hasTemp || v == null) {
             if (manual) {
-                lastClimateStatus = stamp("Outside temperature unavailable (check Ignition ON)");
+                lastClimateStatus = stamp("외기 온도를 확인할 수 없음 (점화 ON 상태 확인)");
                 return;
             }
             if (tempTimeoutRetries < 2) {
@@ -1134,7 +1134,7 @@ public final class ComfortEngine {
                 return;
             }
             driveTracker.markCompleted();
-            lastClimateStatus = stamp("Skipped (outside temperature unavailable)");
+            lastClimateStatus = stamp("건너뜀 (외기 온도 정보 없음)");
             Log.w(TAG, "[hmgapi-comfort] outside temperature unavailable; skipping climate for this session");
             return;
         }
