@@ -1172,7 +1172,7 @@ public final class ComfortEngine {
         boolean appliedAll = executeActionsWithRetry(api, plan.actions);
         driveTracker.markCompleted();
         boardingTracker.onSessionClimateEvaluated(config, presence);
-        lastClimateStatus = stamp(plan.summary + (appliedAll ? "" : " (partial)"));
+        lastClimateStatus = stamp(plan.summary + (appliedAll ? "" : " (일부 적용)"));
         Log.i(TAG, "[hmgapi-comfort] " + lastClimateStatus);
         if (config.toastOnApply) {
             HmgApi.toast(appContext, "Comfort: " + plan.summary);
@@ -1194,7 +1194,7 @@ public final class ComfortEngine {
             return;
         }
         boolean appliedAll = executeActionsWithRetry(api, plan.actions);
-        lastClimateStatus = stamp(plan.summary + (appliedAll ? "" : " (partial)"));
+        lastClimateStatus = stamp(plan.summary + (appliedAll ? "" : " (일부 적용)"));
         Log.i(TAG, "[hmgapi-comfort] " + lastClimateStatus);
         if (config.toastOnApply) {
             HmgApi.toast(appContext, "Comfort: " + plan.summary);
@@ -1262,7 +1262,7 @@ public final class ComfortEngine {
 
             if (waitingOwner && ownerWaits < 6) {
                 ownerWaits++;
-                lastClimateStatus = stamp("Waiting for owner command approval on screen...");
+                lastClimateStatus = stamp("화면에서 소유자 명령 승인을 기다리는 중...");
                 notifyListeners();
                 sleepQuietly(5000);
             } else {
