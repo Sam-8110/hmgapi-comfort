@@ -215,8 +215,8 @@ public final class ComfortEngine {
     private volatile OccupantSignalProbe.SeatCapabilities seatCaps =
             OccupantSignalProbe.SeatCapabilities.UNKNOWN;
     private volatile int tempUnit = OccupantSignalProbe.TEMP_UNIT_UNKNOWN;
-    private volatile String lastClimateStatus = "Waiting for vehicle start";
-    private volatile String lastWelcomeStatus = "Armed for startup";
+    private volatile String lastClimateStatus = "차량 시동 대기 중";
+    private volatile String lastWelcomeStatus = "시동 감지 대기 중";
     private volatile boolean connected;
     private volatile boolean standaloneMode;
     private volatile boolean running;
@@ -772,7 +772,7 @@ public final class ComfortEngine {
                     if (!forceWelcomeRun && occupancyClient.pingDaemon()) {
                         // WelcomeDaemon already owns cold-boot dismissal; skip duplicate command
                         welcomeTracker.markDone();
-                        lastWelcomeStatus = stamp("Dismissed on start (fast-path)");
+                        lastWelcomeStatus = stamp("시동 시 안내 닫힘 (빠른 처리)");
                     }
                 }
 
@@ -933,15 +933,15 @@ public final class ComfortEngine {
                         && ComfortPolicy.isPluggedInAccStandby(v, interactive, cabin.ignOn)) {
                     String ambDisp = ComfortPolicy.formatAmbientDisplay(v, isMetricUnits());
                     String ambTag = ambDisp.isEmpty() ? "" : (" (" + ambDisp + ")");
-                    String nextMsg = "Charging (ACC)" + ambTag
-                            + " — press Start (no brake) for Ignition ON & heaters";
+                    String nextMsg = "충전 중 (ACC)" + ambTag
+                            + " — 브레이크를 밟지 말고 시동 버튼을 눌러 점화 ON 및 열선을 사용하세요";
                     if (!showingAccStandbyNote || !lastClimateStatus.endsWith(nextMsg)) {
                         lastClimateStatus = stamp(nextMsg);
                         showingAccStandbyNote = true;
                     }
                 } else if (showingAccStandbyNote && !driveTracker.isCompleted()) {
                     showingAccStandbyNote = false;
-                    lastClimateStatus = "Waiting for vehicle start";
+                    lastClimateStatus = "차량 시동 대기 중";
                 }
 
                 notifyListeners();
@@ -966,7 +966,7 @@ public final class ComfortEngine {
             welcomeTracker.markDone();
             welcomeAttempts = 0;
             outOfParkWelcomeChecks = 0;
-            lastWelcomeStatus = stamp("Dismissed (" + res + ")");
+            lastWelcomeStatus = stamp("안내 닫기 완료 (" + res + ")");
             Log.i(TAG, "[hmgapi-comfort] startup_notice dismiss -> " + res);
         } catch (CommandRefusalException e) {
             String msg = e.getMessage() == null ? "" : e.getMessage();
@@ -974,7 +974,7 @@ public final class ComfortEngine {
                 welcomeTracker.markDone();
                 welcomeAttempts = 0;
                 outOfParkWelcomeChecks = 0;
-                lastWelcomeStatus = stamp("Dismissed on start (fast-path)");
+                lastWelcomeStatus = stamp("시동 시 안내 닫힘 (빠른 처리)");
                 Log.i(TAG, "[hmgapi-comfort] startup_notice -> already dismissed by WelcomeDaemon");
             } else if ((msg.contains("isn't in P") || msg.contains("not in P")) && !manual) {
                 Map<String, String> pCheck = lastReadings;
@@ -989,7 +989,7 @@ public final class ComfortEngine {
                         welcomeTracker.markDone();
                         welcomeAttempts = 0;
                         outOfParkWelcomeChecks = 0;
-                        lastWelcomeStatus = stamp("Skipped (shifted out of Park)");
+                        lastWelcomeStatus = stamp("건너뜀 (주차 위치에서 변경됨)");
                         Log.i(TAG, "[hmgapi-comfort] startup_notice -> " + msg);
                         return;
                     }
@@ -1001,9 +1001,9 @@ public final class ComfortEngine {
                     welcomeTracker.markDone();
                     welcomeAttempts = 0;
                     outOfParkWelcomeChecks = 0;
-                    lastWelcomeStatus = stamp("Gave up waiting for Park: " + msg);
+                    lastWelcomeStatus = stamp("주차 신호 대기 중단: " + msg);
                 } else {
-                    lastWelcomeStatus = stamp("Waiting for Park signal (" + welcomeAttempts + ")...");
+                    lastWelcomeStatus = stamp("주차 신호 대기 중 (" + welcomeAttempts + ")...");
                 }
             } else if (msg.contains("hasn't allowed") || msg.contains("didn't allow")) {
                 welcomeTracker.markDone();
@@ -1017,9 +1017,9 @@ public final class ComfortEngine {
                     welcomeTracker.markDone();
                     welcomeAttempts = 0;
                     outOfParkWelcomeChecks = 0;
-                    lastWelcomeStatus = stamp("Gave up: " + msg);
+                    lastWelcomeStatus = stamp("재시도 중단: " + msg);
                 } else {
-                    lastWelcomeStatus = stamp("Retrying (" + welcomeAttempts + "): " + msg);
+                    lastWelcomeStatus = stamp("재시도 중 (" + welcomeAttempts + "): " + msg);
                 }
             }
         } catch (IOException e) {
@@ -1029,7 +1029,7 @@ public final class ComfortEngine {
                 welcomeAttempts = 0;
                 outOfParkWelcomeChecks = 0;
             }
-            lastWelcomeStatus = stamp("Error: " + e.getMessage());
+            lastWelcomeStatus = stamp("오류: " + e.getMessage());
         }
     }
 
@@ -1072,7 +1072,7 @@ public final class ComfortEngine {
                         && cabin.ignOn != 1) {
                     powerLostTicks++;
                     if (powerLostTicks >= 2) {
-                        lastClimateStatus = stamp("Aborted (vehicle turned off)");
+                        lastClimateStatus = stamp("중단됨 (차량 전원 꺼짐)");
                         return;
                     }
                 } else {
@@ -1086,8 +1086,8 @@ public final class ComfortEngine {
             if (manual && inAccStandby && (hasTemp || cabin.datcSentinel)) {
                 String ambDisp = ComfortPolicy.formatAmbientDisplay(v, isMetricUnits());
                 String ambTag = ambDisp.isEmpty() ? "" : (" (" + ambDisp + ")");
-                lastClimateStatus = stamp("Ignition in ACC" + ambTag
-                        + " — press Start (no brake) for Ignition ON & heaters");
+                lastClimateStatus = stamp("ACC 점화 상태" + ambTag
+                        + " — 브레이크를 밟지 말고 시동 버튼을 눌러 점화 ON 및 열선을 사용하세요");
                 return;
             }
             if (hasTemp) {
@@ -1099,12 +1099,12 @@ public final class ComfortEngine {
                         || SystemClock.elapsedRealtime() - tempValidSince >= 10000L) {
                     break;
                 }
-                lastClimateStatus = stamp("Waiting for seat climate controller...");
+                lastClimateStatus = stamp("좌석 공조 제어기 대기 중...");
                 notifyListeners();
                 sleepQuietly(1000);
                 continue;
             }
-            lastClimateStatus = stamp("Waiting for valid outside temperature...");
+            lastClimateStatus = stamp("유효한 외기 온도 대기 중...");
             notifyListeners();
             sleepQuietly(1500);
         }
@@ -1116,25 +1116,25 @@ public final class ComfortEngine {
                 && cabin.ignOn == 0) {
             String ambDisp = ComfortPolicy.formatAmbientDisplay(v, isMetricUnits());
             String ambTag = ambDisp.isEmpty() ? "" : (" (" + ambDisp + ")");
-            lastClimateStatus = stamp("Ignition in ACC" + ambTag
-                    + " — press Start (no brake) for Ignition ON & heaters");
+            lastClimateStatus = stamp("ACC 점화 상태" + ambTag
+                    + " — 브레이크를 밟지 말고 시동 버튼을 눌러 점화 ON 및 열선을 사용하세요");
             return;
         }
 
         if (!hasTemp || v == null) {
             if (manual) {
-                lastClimateStatus = stamp("Outside temperature unavailable (check Ignition ON)");
+                lastClimateStatus = stamp("외기 온도를 확인할 수 없음 (점화 ON 상태 확인)");
                 return;
             }
             if (tempTimeoutRetries < 2) {
                 tempTimeoutRetries++;
-                lastClimateStatus = stamp("Outside temperature delayed (retry " + tempTimeoutRetries + "/2)...");
+                lastClimateStatus = stamp("외기 온도 확인 지연 (재시도 " + tempTimeoutRetries + "/2)...");
                 Log.w(TAG, "[hmgapi-comfort] outside temperature unavailable after 60 s; will retry ("
                         + tempTimeoutRetries + "/2)");
                 return;
             }
             driveTracker.markCompleted();
-            lastClimateStatus = stamp("Skipped (outside temperature unavailable)");
+            lastClimateStatus = stamp("건너뜀 (외기 온도 정보 없음)");
             Log.w(TAG, "[hmgapi-comfort] outside temperature unavailable; skipping climate for this session");
             return;
         }
@@ -1172,7 +1172,7 @@ public final class ComfortEngine {
         boolean appliedAll = executeActionsWithRetry(api, plan.actions);
         driveTracker.markCompleted();
         boardingTracker.onSessionClimateEvaluated(config, presence);
-        lastClimateStatus = stamp(plan.summary + (appliedAll ? "" : " (partial)"));
+        lastClimateStatus = stamp(plan.summary + (appliedAll ? "" : " (일부 적용)"));
         Log.i(TAG, "[hmgapi-comfort] " + lastClimateStatus);
         if (config.toastOnApply) {
             HmgApi.toast(appContext, "Comfort: " + plan.summary);
@@ -1194,7 +1194,7 @@ public final class ComfortEngine {
             return;
         }
         boolean appliedAll = executeActionsWithRetry(api, plan.actions);
-        lastClimateStatus = stamp(plan.summary + (appliedAll ? "" : " (partial)"));
+        lastClimateStatus = stamp(plan.summary + (appliedAll ? "" : " (일부 적용)"));
         Log.i(TAG, "[hmgapi-comfort] " + lastClimateStatus);
         if (config.toastOnApply) {
             HmgApi.toast(appContext, "Comfort: " + plan.summary);
@@ -1262,7 +1262,7 @@ public final class ComfortEngine {
 
             if (waitingOwner && ownerWaits < 6) {
                 ownerWaits++;
-                lastClimateStatus = stamp("Waiting for owner command approval on screen...");
+                lastClimateStatus = stamp("화면에서 소유자 명령 승인을 기다리는 중...");
                 notifyListeners();
                 sleepQuietly(5000);
             } else {

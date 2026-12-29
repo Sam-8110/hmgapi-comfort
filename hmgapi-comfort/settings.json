@@ -5,134 +5,161 @@
       "key": "welcome_dismiss",
       "type": "toggle",
       "default": true,
-      "title": "Auto-dismiss startup notice",
-      "description": "Dismisses the startup safety notice on cold boot and QuickBoot screen wake (requires HMG-API startup notice switch on)."
+      "title": "시동 안전 안내 자동 닫기",
+      "description": "콜드 부팅 및 QuickBoot 화면 켜짐 시 시동 안전 안내를 자동으로 닫습니다. (HMG-API 시동 안내 권한 필요)"
     },
     {
       "key": "welcome_delay_ms",
       "type": "number",
       "default": 800,
-      "title": "Startup notice delay (ms)",
-      "description": "Delay after screen wake before sending startup_notice dismiss (0-10000 ms)."
+      "title": "시동 안전 안내 닫기 지연 (ms)",
+      "description": "화면이 켜진 뒤 시동 안전 안내를 닫기 전 대기 시간 (0~10000ms)."
     },
     {
       "key": "climate_enabled",
       "type": "toggle",
       "default": true,
-      "title": "Auto seat & wheel climate on vehicle start",
-      "description": "Applies seat heat, steering wheel heat, or summer ventilation once per drive or plugged-in/Utility cabin session, preserving active Bluelink climate."
+      "title": "차량 시동 시 좌석 및 핸들 자동 공조",
+      "description": "주행 또는 외부 전원 연결/유틸리티 모드 실내 사용 시 좌석 열선, 핸들 열선 또는 여름철 통풍을 자동 적용합니다. 블루링크 원격 공조 설정은 유지합니다."
     },
     {
-      "key": "heat_high_f",
+      "key": "heat_high_c",
       "type": "number",
-      "default": 25,
-      "title": "Driver seat heat High at or below (F)",
-      "description": "Outside temperature threshold in whole degrees F for High (level 3) seat heat."
+      "default": -4,
+      "title": "운전석 열선 강 작동 온도 이하 (°C 입력)",
+      "description": "운전석 열선 강(3단계)이 작동하는 외기 온도 기준입니다. 섭씨(°C)로 입력합니다."
     },
     {
-      "key": "heat_med_f",
+      "key": "heat_med_c",
       "type": "number",
-      "default": 38,
-      "title": "Driver seat heat Medium at or below (F)",
-      "description": "Outside temperature threshold in whole degrees F for Medium (level 2) seat heat."
+      "default": 3,
+      "title": "운전석 열선 중 작동 온도 이하 (°C 입력)",
+      "description": "운전석 열선 중(2단계)이 작동하는 외기 온도 기준입니다. 섭씨(°C)로 입력합니다."
     },
     {
-      "key": "heat_low_f",
+      "key": "heat_low_c",
       "type": "number",
-      "default": 50,
-      "title": "Driver seat heat Low at or below (F)",
-      "description": "Outside temperature threshold in whole degrees F for Low (level 1) seat heat."
+      "default": 10,
+      "title": "운전석 열선 약 작동 온도 이하 (°C 입력)",
+      "description": "운전석 열선 약(1단계)이 작동하는 외기 온도 기준입니다. 섭씨(°C)로 입력합니다."
     },
     {
       "key": "wheel_enabled",
       "type": "toggle",
       "default": true,
-      "title": "Auto steering wheel heat",
-      "description": "Turns steering wheel heat on when outside temperature is at or below the wheel threshold."
+      "title": "핸들 열선 자동 작동",
+      "description": "외기 온도가 설정 기준 이하일 때 핸들 열선을 켭니다."
     },
     {
-      "key": "wheel_f",
+      "key": "wheel_c",
       "type": "number",
-      "default": 45,
-      "title": "Steering wheel heat On at or below (F)",
-      "description": "Outside temperature threshold in whole degrees F for steering wheel heat."
+      "default": 7,
+      "title": "핸들 열선 작동 온도 이하 (°C 입력)",
+      "description": "핸들 열선이 작동하는 외기 온도 기준입니다. 섭씨(°C)로 입력합니다."
     },
     {
       "key": "passenger_policy",
       "type": "choice",
       "default": "off",
-      "title": "Passenger seat policy",
+      "title": "동승석 작동 설정",
       "options": [
-        { "value": "off", "title": "Off (driver only)" },
-        { "value": "match", "title": "Match driver level" },
-        { "value": "lower", "title": "1 step lower than driver" }
+        {
+          "value": "off",
+          "title": "끔 (운전석만)"
+        },
+        {
+          "value": "match",
+          "title": "운전석과 동일한 단계"
+        },
+        {
+          "value": "lower",
+          "title": "운전석보다 한 단계 낮게"
+        }
       ]
     },
     {
       "key": "passenger_auto_detect",
       "type": "toggle",
       "default": true,
-      "title": "Front passenger only when occupied",
-      "description": "Applies the front passenger seat policy only when a passenger is detected in the seat (including if they board after starting)."
+      "title": "동승자가 있을 때만 동승석 작동",
+      "description": "동승석 탑승이 감지된 경우에만 설정을 적용합니다. 주행 시작 후 탑승해도 자동 감지합니다."
     },
     {
       "key": "rear_left_policy",
       "type": "choice",
       "default": "off",
-      "title": "Rear left seat heat policy",
-      "description": "Two-level rear seats automatically map Medium to Low.",
+      "title": "뒷좌석 왼쪽 열선 설정",
+      "description": "2단계 뒷좌석 열선은 중간 단계를 약 단계로 자동 적용합니다.",
       "options": [
-        { "value": "off", "title": "Off" },
-        { "value": "match", "title": "Match driver level" },
-        { "value": "lower", "title": "1 step lower than driver" }
+        {
+          "value": "off",
+          "title": "끔 (운전석만)"
+        },
+        {
+          "value": "match",
+          "title": "운전석과 동일한 단계"
+        },
+        {
+          "value": "lower",
+          "title": "운전석보다 한 단계 낮게"
+        }
       ]
     },
     {
       "key": "rear_right_policy",
       "type": "choice",
       "default": "off",
-      "title": "Rear right seat heat policy",
-      "description": "Two-level rear seats automatically map Medium to Low.",
+      "title": "뒷좌석 오른쪽 열선 설정",
+      "description": "2단계 뒷좌석 열선은 중간 단계를 약 단계로 자동 적용합니다.",
       "options": [
-        { "value": "off", "title": "Off" },
-        { "value": "match", "title": "Match driver level" },
-        { "value": "lower", "title": "1 step lower than driver" }
+        {
+          "value": "off",
+          "title": "끔 (운전석만)"
+        },
+        {
+          "value": "match",
+          "title": "운전석과 동일한 단계"
+        },
+        {
+          "value": "lower",
+          "title": "운전석보다 한 단계 낮게"
+        }
       ]
     },
     {
       "key": "vent_enabled",
       "type": "toggle",
       "default": true,
-      "title": "Summer auto seat ventilation",
-      "description": "Applies front seat ventilation when outside temperature reaches the summer thresholds."
+      "title": "여름철 좌석 통풍 자동 작동",
+      "description": "외기 온도가 여름철 설정 기준에 도달하면 앞좌석 통풍을 작동합니다."
     },
     {
-      "key": "vent_low_f",
+      "key": "vent_low_c",
       "type": "number",
-      "default": 75,
-      "title": "Seat ventilation Low at or above (F)",
-      "description": "Outside temperature threshold in whole degrees F for Low (level 1) ventilation."
+      "default": 24,
+      "title": "좌석 통풍 약 작동 온도 이상 (°C 입력)",
+      "description": "좌석 통풍 약(1단계)이 작동하는 외기 온도 기준입니다. 섭씨(°C)로 입력합니다."
     },
     {
-      "key": "vent_med_f",
+      "key": "vent_med_c",
       "type": "number",
-      "default": 85,
-      "title": "Seat ventilation Medium at or above (F)",
-      "description": "Outside temperature threshold in whole degrees F for Medium (level 2) ventilation."
+      "default": 29,
+      "title": "좌석 통풍 중 작동 온도 이상 (°C 입력)",
+      "description": "좌석 통풍 중(2단계)이 작동하는 외기 온도 기준입니다. 섭씨(°C)로 입력합니다."
     },
     {
-      "key": "vent_high_f",
+      "key": "vent_high_c",
       "type": "number",
-      "default": 95,
-      "title": "Seat ventilation High at or above (F)",
-      "description": "Outside temperature threshold in whole degrees F for High (level 3) ventilation."
+      "default": 35,
+      "title": "좌석 통풍 강 작동 온도 이상 (°C 입력)",
+      "description": "좌석 통풍 강(3단계)이 작동하는 외기 온도 기준입니다. 섭씨(°C)로 입력합니다."
     },
     {
       "key": "toast_on_apply",
       "type": "toggle",
       "default": false,
-      "title": "Show notice when auto-climate activates",
-      "description": "Shows a brief head-unit banner summarizing the applied seat/wheel levels."
+      "title": "자동 공조 작동 시 알림 표시",
+      "description": "적용된 좌석 및 핸들 열선/통풍 단계를 내비게이션 화면에 잠시 표시합니다."
     }
   ]
 }

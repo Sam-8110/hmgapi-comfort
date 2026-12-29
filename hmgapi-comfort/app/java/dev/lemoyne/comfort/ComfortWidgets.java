@@ -360,17 +360,17 @@ final class ComfortWidgets {
                 fill = withAlpha(PRIMARY_CONT, night ? 150 : 185);
                 border = PRIMARY;
                 textCol = night ? PRIMARY : ON_PRIMARY_CONT;
-                stateLabel.setText(level == 3 ? "High Heat" : (level == 2 ? "Med Heat" : "Low Heat"));
+                stateLabel.setText(level == 3 ? "열선 강" : (level == 2 ? "열선 중" : "열선 약"));
             } else if (mode == 2) {
                 fill = withAlpha(TERTIARY_CONT, night ? 150 : 185);
                 border = TERTIARY;
                 textCol = night ? TERTIARY : ON_TERTIARY_CONT;
-                stateLabel.setText(level == 3 ? "High Vent" : (level == 2 ? "Med Vent" : "Low Vent"));
+                stateLabel.setText(level == 3 ? "통풍 강" : (level == 2 ? "통풍 중" : "통풍 약"));
             } else {
                 fill = SURFACE_HIGH;
                 border = OUTLINE_VAR;
                 textCol = ON_SURFACE_VAR;
-                stateLabel.setText("Off");
+                stateLabel.setText("끔");
             }
             stateLabel.setTextColor(textCol);
             setBackground(shape(fill, border, Math.max(1, Math.round(1f * d)), 12f * d));
@@ -560,8 +560,8 @@ final class ComfortWidgets {
             if (!Float.isNaN(liveVal)) {
                 float mx = xFor(liveVal, left, width, minT, maxT);
                 String tag = metric
-                        ? (ComfortPolicy.formatTenths(ambientC) + "°C Now")
-                        : (Math.round(ambientF) + "°F Now");
+                        ? (ComfortPolicy.formatTenths(ambientC) + "°C 현재")
+                        : (Math.round(ambientF) + "°F 현재");
                 textPaint.setTextSize(11.5f * sp);
                 float tw = textPaint.measureText(tag) + 12f * d;
                 float pillLeft = Math.max(left, Math.min(right - tw, mx - tw * 0.5f));
@@ -583,20 +583,20 @@ final class ComfortWidgets {
                 textPaint.setTextSize(11f * sp);
                 textPaint.setColor(PRIMARY);
                 textPaint.setTextAlign(Paint.Align.LEFT);
-                c.drawText("Winter Heating", left + 2f * d, 13.5f * d, textPaint);
+                c.drawText("겨울철 난방", left + 2f * d, 13.5f * d, textPaint);
 
                 if (ventSupported) {
                     textPaint.setColor(ON_SURFACE_VAR);
                     textPaint.setTextAlign(Paint.Align.CENTER);
-                    c.drawText("Comfort Zone", (xHL + xVL) * 0.5f, 13.5f * d, textPaint);
+                    c.drawText("쾌적 구간", (xHL + xVL) * 0.5f, 13.5f * d, textPaint);
 
                     textPaint.setColor(TERTIARY);
                     textPaint.setTextAlign(Paint.Align.RIGHT);
-                    c.drawText("Summer Ventilation", right - 2f * d, 13.5f * d, textPaint);
+                    c.drawText("여름철 통풍", right - 2f * d, 13.5f * d, textPaint);
                 } else {
                     textPaint.setColor(ON_SURFACE_VAR);
                     textPaint.setTextAlign(Paint.Align.RIGHT);
-                    c.drawText("Comfort Zone", right - 2f * d, 13.5f * d, textPaint);
+                    c.drawText("쾌적 구간", right - 2f * d, 13.5f * d, textPaint);
                 }
             }
         }
