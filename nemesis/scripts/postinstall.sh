@@ -51,6 +51,7 @@ if [ -x "$H" ] && [ -f "${ROOT:-}/data/hmgapi/uninstall.sh" ]; then
     done
 
     was_off=0
+    if [ -f "${ROOT:-}/data/hmgapi/mods/$ID/.disabled" ]; then was_off=1; fi
     if [ -d "${ROOT:-}/data/hmgapi/mods/$ID" ] && ! grep -q "@AUTHOR_UUID@" "${ROOT:-}/data/hmgapi/mods/$ID/META-HMGAPI/manifest.json" 2>/dev/null; then
         say "an existing HMG-API module has a different author signature; refusing to replace it"
         say "the existing module and app were left untouched"
