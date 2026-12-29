@@ -1198,7 +1198,7 @@ public final class MainActivity extends Activity implements ComfortEngine.Listen
     private static String welcomeSubText(boolean standalone) {
         return standalone
                 ? "최초 부팅 및 QuickBoot 재시작 시 시동 안전 안내를 자동으로 확인합니다."
-                : "최초 부팅 및 QuickBoot 재시작 시 시동 안전 안내를 자동으로 확인합니다. (requires HMG-API startup notice permission)";
+                : "최초 부팅 및 QuickBoot 재시작 시 시동 안전 안내를 자동으로 확인합니다. (HMG-API 시동 안내 권한 필요)";
     }
 
     private LinearLayout switchRow(int iconKind, int badgeBg, int badgeFg,
