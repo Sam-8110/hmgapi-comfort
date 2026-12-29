@@ -19,12 +19,8 @@ install_apk() {
     _apk=$1
     setprop sys.boot_completed 0
     _out=$(pm install -r "$_apk" 2>&1)
-    case "$_out" in
-        *Success*) ;;
-        *INCOMPATIBLE*|*INCONSISTENT*|*SIGNATURE*)
-            pm uninstall dev.lemoyne.comfort >/dev/null 2>&1
-            _out=$(pm install -r "$_apk" 2>&1) ;;
-    esac
+    # Never uninstall an existing app to work around a signer mismatch.
+    # A failed update must leave the currently installed app untouched.
     setprop sys.boot_completed 1
     case "$_out" in
         *Success*) return 0 ;;
@@ -56,11 +52,10 @@ if [ -x "$H" ] && [ -f "${ROOT:-}/data/hmgapi/uninstall.sh" ]; then
 
     was_off=0
     if [ -d "${ROOT:-}/data/hmgapi/mods/$ID" ] && ! grep -q "@AUTHOR_UUID@" "${ROOT:-}/data/hmgapi/mods/$ID/META-HMGAPI/manifest.json" 2>/dev/null; then
-        [ -f "${ROOT:-}/data/hmgapi/mods/$ID/.disabled" ] && was_off=1
-        "$H" engine remove "$ID" --from-nemesis >/dev/null 2>&1
-        if [ "$(getprop sys.boot_completed)" = 1 ]; then
-            pm uninstall dev.lemoyne.comfort >/dev/null 2>&1
-        fi
+        say "an existing HMG-API module has a different author signature; refusing to replace it"
+        say "the existing module and app were left untouched"
+        toast "Comfort update refused: author signature differs"
+        exit 1
     fi
 
     new=yes
@@ -125,11 +120,11 @@ if [ -z "$ROOT" ]; then
             done
             setprop sys.boot_completed 0
             _r=$(pm install -r "$PWD/app/Comfort.apk" 2>&1)
+            # Do not uninstall an existing APK when its signer is incompatible.
+            # Leave the current app intact and report the failed install in the log.
             case "$_r" in
                 *Success*) ;;
-                *INCOMPATIBLE*|*INCONSISTENT*|*SIGNATURE*)
-                    pm uninstall dev.lemoyne.comfort >/dev/null 2>&1
-                    pm install -r "$PWD/app/Comfort.apk" >/dev/null 2>&1 ;;
+                *) echo "Comfort.apk install failed: $_r" ;;
             esac
             setprop sys.boot_completed 1
         ) </dev/null >/dev/null 2>&1 &
