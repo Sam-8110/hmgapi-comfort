@@ -78,7 +78,7 @@ public final class MainActivity extends Activity implements ComfortEngine.Listen
     // Overview & Startup controls
     private TextView lblCabinCardSub;
     private LinearLayout rearSeatsRow;
-    private ComfortWidgets.SeatTileView tile주행r;
+    private ComfortWidgets.SeatTileView tileDriver;
     private ComfortWidgets.SeatTileView tilePassenger;
     private ComfortWidgets.SeatTileView tileRearLeft;
     private ComfortWidgets.SeatTileView tileRearRight;
@@ -465,14 +465,14 @@ public final class MainActivity extends Activity implements ComfortEngine.Listen
                 "실내 공조 상태", "좌석 열선 및 통풍 단계", cabinHdr));
         lblCabinCardSub = cabinHdr[1];
 
-        tile주행r = new ComfortWidgets.SeatTileView(this, "운전석");
+        tileDriver = new ComfortWidgets.SeatTileView(this, "운전석");
         tilePassenger = new ComfortWidgets.SeatTileView(this, "동승석");
         tileRearLeft = new ComfortWidgets.SeatTileView(this, "뒷좌석 왼쪽");
         tileRearRight = new ComfortWidgets.SeatTileView(this, "뒷좌석 오른쪽");
 
         LinearLayout frontSeats = new LinearLayout(this);
         frontSeats.setOrientation(LinearLayout.HORIZONTAL);
-        frontSeats.addView(tile주행r, colWeight(0, 5));
+        frontSeats.addView(tileDriver, colWeight(0, 5));
         frontSeats.addView(tilePassenger, colWeight(5, 0));
         LinearLayout.LayoutParams fsLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -1049,11 +1049,11 @@ public final class MainActivity extends Activity implements ComfortEngine.Listen
             styleChip(chipEv, evOff ? "대기" : "전기차 --", SURFACE_HIGH, ON_SURFACE_VAR);
         }
 
-        boolean in주차 = r != null && "1".equals(r.get("gear.park"));
-        boolean in주행 = r != null && "0".equals(r.get("gear.park"));
-        styleChip(chipGear, in주차 ? "주차" : (in주행 ? "주행" : "기어 --"),
-                in주차 ? SECONDARY_CONT : SURFACE_HIGH,
-                in주차 ? ON_SECONDARY_CONT : ON_SURFACE_VAR);
+        boolean inPark = r != null && "1".equals(r.get("gear.park"));
+        boolean inDrive = r != null && "0".equals(r.get("gear.park"));
+        styleChip(chipGear, inPark ? "주차" : (inDrive ? "주행" : "기어 --"),
+                inPark ? SECONDARY_CONT : SURFACE_HIGH,
+                inPark ? ON_SECONDARY_CONT : ON_SURFACE_VAR);
 
         boolean wheelOn = r != null && "1".equals(r.get("wheel_heat"));
         boolean wheelOff = r != null && "0".equals(r.get("wheel_heat"));
@@ -1062,7 +1062,7 @@ public final class MainActivity extends Activity implements ComfortEngine.Listen
                 wheelOn ? ON_PRIMARY_CONT : ON_SURFACE_VAR);
 
         // Cabin live seat tiles + passenger occupancy badge
-        updateSeatTile(tile주행r, r, "driver", ventSupported);
+        updateSeatTile(tileDriver, r, "driver", ventSupported);
         updateSeatTile(tilePassenger, r, "passenger", ventSupported);
         updateSeatTile(tileRearLeft, r, "rear_left", false);
         updateSeatTile(tileRearRight, r, "rear_right", false);
