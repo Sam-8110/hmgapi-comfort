@@ -21,9 +21,11 @@ jobs:
         env:
           AUTHOR_KEY: ${{ secrets.HMGAPI_AUTHOR_KEY_B64 }}
           APP_KEY: ${{ secrets.HMGAPI_APP_KEY_B64 }}
+          AUTHOR_PUBLIC_KEY: ${{ secrets.HMGAPI_AUTHOR_PUBLIC_KEY_B64 }}
         run: |
           test -n "$AUTHOR_KEY" || { echo "::error::Missing HMGAPI_AUTHOR_KEY_B64 repository secret"; exit 1; }
           test -n "$APP_KEY" || { echo "::error::Missing HMGAPI_APP_KEY_B64 repository secret"; exit 1; }
+          test -n "$AUTHOR_PUBLIC_KEY" || { echo "::error::Missing HMGAPI_AUTHOR_PUBLIC_KEY_B64 repository secret"; exit 1; }
 
       - name: Set up Java
         uses: actions/setup-java@v5
@@ -52,13 +54,17 @@ jobs:
         env:
           AUTHOR_KEY_B64: ${{ secrets.HMGAPI_AUTHOR_KEY_B64 }}
           APP_KEY_B64: ${{ secrets.HMGAPI_APP_KEY_B64 }}
+          AUTHOR_PUBLIC_KEY_B64: ${{ secrets.HMGAPI_AUTHOR_PUBLIC_KEY_B64 }}
         run: |
           install -d -m 700 "$HOME/.hmgapi"
           printf '%s' "$AUTHOR_KEY_B64" | base64 --decode > "$HOME/.hmgapi/author.key"
           printf '%s' "$APP_KEY_B64" | base64 --decode > "$HOME/.hmgapi/hmgapi-comfort-app.p12"
+          printf '%s' "$AUTHOR_PUBLIC_KEY_B64" | base64 --decode > "$HOME/.hmgapi/author.key.pub"
           chmod 600 "$HOME/.hmgapi/author.key" "$HOME/.hmgapi/hmgapi-comfort-app.p12"
+          chmod 644 "$HOME/.hmgapi/author.key.pub"
           test -s "$HOME/.hmgapi/author.key"
           test -s "$HOME/.hmgapi/hmgapi-comfort-app.p12"
+          test -s "$HOME/.hmgapi/author.key.pub"
 
       - name: Build, test, and sign packages
         run: |
