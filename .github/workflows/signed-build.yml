@@ -15,6 +15,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
         with:
+          ref: korean-localization
           persist-credentials: false
 
       - name: Require persistent signing keys
